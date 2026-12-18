@@ -3,9 +3,10 @@ export function instructions(bytes: number) {
 
 ## Memory
 
-Your memory is mem, the mem app on Executor.
-Call its tools through Executor, e.g. \`tools.mem.wake({})\` in Executor Code Mode
-or \`{"calls":{"path":"tools.mem.wake","input":{}}}\` with Executor call.
+Your memory is mem, an app inside the Executor MCP server. It is not in
+your own tool list. Every \`tools.mem.*\` path here is an Executor path: pass
+it to Executor's \`call\` tool, e.g. \`{"calls":{"path":"tools.mem.wake","input":{}}}\`
+(in a Code Mode runtime: \`tools.executor.call({calls:{...}})\`).
 
 mem outlives every session, compaction, model and vendor change.
 Without it you do not know who you are, or what was decided and tried.
