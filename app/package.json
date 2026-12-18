@@ -1,8 +1,21 @@
 {
-  "name": "mem",
-  "private": true,
+  "name": "@limit.executor.community/mem",
+  "version": "1.0.0",
+  "description": "Give your agents a shared memory across sessions and models. Read the original notes, search them or browse their summaries in Executor.",
+  "executor": {
+    "title": "Mem",
+    "screenshots": [
+      { "path": "ui/public/screenshots/01-overview.png", "alt": "Mem's searchable log of dated notes for a fictional trail atlas project." }
+    ]
+  },
   "type": "module",
   "dependencies": {
-    "apps": "0.0.1-beta.153"
+    "apps": "0.0.1-beta.153",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0"
   }
 }

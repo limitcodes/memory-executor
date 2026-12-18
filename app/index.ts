@@ -1,10 +1,37 @@
-import { array, defineApp, mutation, number, object, query, router, string } from "apps"
+import { array, boolean, defineApp, mutation, number, object, query, router, string, type QueryContext } from "apps"
+import { Page, pageSize } from "./page.ts"
 import { init, Memory } from "./memory.ts"
 
 const block = object({ id: string({ description: "Inclusive block id, e.g. 0-3" }) })
 
-export default defineApp({}, {
+export const browse = query(
+  {
+    description: "Browse a page of memories or summaries, newest first.",
+    input: object({ summaries: boolean(), search: string(), page: number() }),
+    output: Page,
+  },
+  async ({ sql }: QueryContext<{}>, { summaries, search, page }) => {
+    if (!Number.isSafeInteger(page) || page < 0) throw new Error("Invalid page.")
+    const source = summaries
+      ? "SELECT start AS id, size, '' AS date, text FROM summaries"
+      : "SELECT id, 1 AS size, date, text FROM memories"
+    const filter = search ? " WHERE instr(lower(text), lower(?)) > 0" : ""
+    const params = search ? [search] : []
+    const { total } = sql.exec<{ total: number }>(
+      `SELECT count(*) AS total FROM (${source})${filter}`, ...params
+    ).one()
+    const rows = sql.exec<{ id: number; size: number; date: string; text: string }>(
+      `${source}${filter} ORDER BY id DESC, size DESC LIMIT ? OFFSET ?`, ...params, pageSize, page * pageSize
+    ).toArray()
+    return { total, rows }
+  },
+)
+
+const icon = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiA5NiI+CiAgPHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiByeD0iMjQiIGZpbGw9IiMyMDJjMmIiLz4KICA8cGF0aCBkPSJNMTggNzJWNDZhMTUgMTUgMCAwIDEgMzAgMHYyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY3OTU2IiBzdHJva2Utd2lkdGg9IjEyIi8+CiAgPHBhdGggZD0iTTQ4IDcyVjQ2YTE1IDE1IDAgMCAxIDMwIDB2MjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmY2Q4MSIgc3Ryb2tlLXdpZHRoPSIxMiIvPgogIDxwYXRoIGQ9Ik00OCAxMFE1MCAyMiA2MSAyM1E1MCAyNSA0OCAzNlE0NiAyNSAzNSAyM1E0NiAyMiA0OCAxMCIgZmlsbD0iI2Y4ZjZlOSIvPgogIDxjaXJjbGUgY3g9IjQ4IiBjeT0iNzAiIHI9IjYiIGZpbGw9IiNmZjc5NTYiLz4KPC9zdmc+Cg=="
+
+export default defineApp({ icons: [{ src: icon }] }, {
   tools: router({
+    browse,
     init: mutation(
       { description: "Initialize mem and print the AGENTS.md block. Safe to repeat.", input: object({}) },
       async ({ sql }) => sql.transaction(init),
